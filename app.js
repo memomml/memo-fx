@@ -270,6 +270,12 @@ function switchView(name) {
     detail: 'Workspace / Journal / <strong>Trade Recap</strong>'
   };
   document.getElementById('breadcrumb').innerHTML = labels[name] || '';
+  if (name === 'charts') {
+    const tvFrame = document.getElementById('tv-live-iframe');
+    if (tvFrame && tvFrame.getAttribute('src') === 'about:blank' && tvFrame.dataset.src) {
+      tvFrame.setAttribute('src', tvFrame.dataset.src);
+    }
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function goBack() { switchView(lastListView || 'dashboard'); }
@@ -843,7 +849,7 @@ function openTradeDetail(id) {
           <img src="${t.chartImage}" alt="Trade #${t.id}" onclick="openLightbox('${t.chartImage}')" />
           <div class="chart-footer">
             <span style="display:inline-flex;align-items:center;gap:6px;">${ICONS.zoom} คลิกที่รูปกราฟเพื่อขยายดูเต็มจอ</span>
-            <span class="mono text-cyan" id="live-entry-dist" data-entry="${t.entry}">SL Distance: ${t.slDistance.toFixed(2)} pts (-1R)</span>
+            <span class="mono text-cyan" id="live-entry-dist" data-entry="${t.entry}">${liveGoldPrice !== null ? `Live: ${fmt(liveGoldPrice)} (${(liveGoldPrice - t.entry) >= 0 ? '+' : ''}${(liveGoldPrice - t.entry).toFixed(2)} pts จาก Entry)` : `SL Distance: ${t.slDistance.toFixed(2)} pts (-1R)`}</span>
           </div>
         </div>
         <div class="rr-strip">

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261222-rt2" />
+  <link rel="stylesheet" href="./styles.css?v=20261222-rt3" />
 </head>
 <body>
   <div class="bg-fx">
@@ -102,11 +102,11 @@
             <span id="live-xau-chg" style="font-size:10.5px;"></span>
           </div>
           <button class="icon-btn" id="theme-toggle" title="สลับ Dark / Light Mode" onclick="toggleTheme()"></button>
-          <a class="pill-btn" href="https://www.tradingview.com/chart/narGbyq5/" target="_blank" rel="noopener">
+          <a class="pill-btn topbar-link" href="https://www.tradingview.com/chart/narGbyq5/" target="_blank" rel="noopener">
             <svg class="ico-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
             TradingView
           </a>
-          <a class="pill-btn pill-btn-primary" href="https://www.tradingview.com/x/A4bzIgTj/" target="_blank" rel="noopener">
+          <a class="pill-btn pill-btn-primary topbar-link" href="https://www.tradingview.com/x/A4bzIgTj/" target="_blank" rel="noopener">
             <svg class="ico-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
             Snapshot
           </a>
@@ -350,8 +350,10 @@
           </div>
           <div class="card" style="padding:0;overflow:hidden;height:680px;">
             <iframe
+              id="tv-live-iframe"
               title="TradingView XAUUSD Live"
-              src="https://s.tradingview.com/widgetembed/?frameElementId=tv_memofx&symbol=OANDA%3AXAUUSD&interval=60&hidesidetoolbar=0&symboledit=1&saveimage=1&toolbarbg=0b1220&theme=dark&style=1&timezone=Asia%2FBangkok&withdateranges=1&hideideas=1"
+              data-src="https://s.tradingview.com/widgetembed/?frameElementId=tv_memofx&symbol=OANDA%3AXAUUSD&interval=60&hidesidetoolbar=0&symboledit=1&saveimage=1&toolbarbg=0b1220&theme=dark&style=1&timezone=Asia%2FBangkok&withdateranges=1&hideideas=1"
+              src="about:blank"
               style="width:100%;height:100%;border:none;"
               allowtransparency="true"
             ></iframe>
@@ -491,7 +493,7 @@
   <!-- Toast -->
   <div class="toast" id="toast"></div>
 
-  <script src="./data.js?v=20261222-rt2"></script>
-  <script src="./app.js?v=20261222-rt2"></script>
+  <script src="./data.js?v=20261222-rt3"></script>
+  <script src="./app.js?v=20261222-rt3"></script>
 </body>
 </html>
