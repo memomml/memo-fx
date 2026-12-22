@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MEMO FX" />
+  <meta name="theme-color" content="#040711" />
+  <title>MEMO FX · Institutional RR Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-fx">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <canvas id="bg-canvas"></canvas>
+  </div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="shell">
+    <!-- Left Icon Rail (Full TraderWaves App Suite) -->
+    <aside class="rail">
+      <div class="rail-logo" onclick="switchView('dashboard')" title="MEMO FX Dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 16c2.5-5 5-8 7.5-8S14 14 16.5 14 20 10 22 7"/>
+          <path d="M2 20h20" opacity="0.55"/>
+        </svg>
+      </div>
+
+      <button class="rail-btn active" id="nav-dashboard" data-tip="Dashboard" onclick="switchView('dashboard')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+
+      <button class="rail-btn" id="nav-analytics" data-tip="Analytics Pro" onclick="switchView('analytics')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/></svg>
+      </button>
+
+      <button class="rail-btn" id="nav-journal" data-tip="Journal & Recaps" onclick="switchView('journal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
+      </button>
+
+      <button class="rail-btn" id="nav-charts" data-tip="Live Charts" onclick="switchView('charts')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 5v14"/><rect x="7" y="8" width="4" height="6" rx="1"/><path d="M17 3v18"/><rect x="15" y="9" width="4" height="7" rx="1"/></svg>
+      </button>
+
+      <button class="rail-btn" id="nav-calendar" data-tip="RR & Econ Calendar" onclick="switchView('calendar')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+      </button>
+
+      <button class="rail-btn" id="nav-backtest" data-tip="Backtesting & Edge Lab" onclick="switchView('backtest')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></svg>
+      </button>
+
+      <div class="rail-sep"></div>
+
+      <button class="rail-btn" id="nav-ai" data-tip="MEMO AI Coach" onclick="switchView('ai')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+      </button>
+
+      <button class="rail-btn" id="nav-alerts" data-tip="Price Alerts" onclick="switchView('alerts')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+
+      <div class="rail-spacer"></div>
+
+      <button class="rail-btn" data-tip="Command Palette (Ctrl+K)" onclick="openCmd()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <!-- Live Ticker Tape -->
+      <div class="ticker-bar">
+        <div class="ticker-track mono" id="ticker-track"></div>
+      </div>
+
+      <!-- Top App Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="wordmark">MEMO<span>FX</span></div>
+          <div class="divider-v"></div>
+          <div class="breadcrumb" id="breadcrumb">Workspace / <strong>Dashboard</strong></div>
+        </div>
+
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-dim);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="search-input" placeholder="ค้นหาโซน / Setup..." />
+          <span class="kbd">⌘K</span>
+        </div>
+
+        <div class="topbar-right">
+          <button class="icon-btn" id="theme-toggle" title="สลับ Dark / Light Mode" onclick="toggleTheme()"></button>
+          <a class="pill-btn" href="https://www.tradingview.com/chart/narGbyq5/" target="_blank" rel="noopener">
+            <svg class="ico-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            TradingView
+          </a>
+          <a class="pill-btn pill-btn-primary" href="https://www.tradingview.com/x/A4bzIgTj/" target="_blank" rel="noopener">
+            <svg class="ico-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            Snapshot
+          </a>
+        </div>
+      </header>
+
+      <!-- Workspace -->
+      <main class="workspace">
+        <!-- 1. DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+          <div class="month-strip" id="month-strip"></div>
+          <div class="kpi-row" id="kpi-row"></div>
+
+          <div class="analytics-row">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title-wrap">
+                  <span class="ico-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
+                  <div>
+                    <div class="card-title display">Cumulative RR Curve</div>
+                    <div class="card-sub">กราฟการเติบโตของ R สะสม (Pure RR ล้วน)</div>
+                  </div>
+                </div>
+                <span class="badge b-pending mono" id="curve-status">0 Closed</span>
+              </div>
+              <div class="curve-canvas" id="curve-canvas"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title-wrap">
+                  <span class="ico-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
+                  <div>
+                    <div class="card-title display">Winrate Gauge</div>
+                    <div class="card-sub">อัตราชนะจากไม้ที่ปิดผลแล้ว</div>
+                  </div>
+                </div>
+              </div>
+              <div class="gauge-wrap" id="gauge-wrap"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title-wrap">
+                  <span class="ico-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                  <div>
+                    <div class="card-title display">RR Expectancy & Streak</div>
+                    <div class="card-sub">สถิติ R เฉลี่ยและชนะ/แพ้ติดกัน</div>
+                  </div>
+                </div>
+              </div>
+              <div id="streak-panel"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title-wrap">
+                  <span class="ico-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+                  <div>
+                    <div class="card-title display">Global Session Clock</div>
+                    <div class="card-sub">สถานะตลาดทองคำโลกแบบเรียลไทม์</div>
+                  </div>
+                </div>
+                <div class="mono text-cyan" style="font-size:12px;font-weight:700;" id="live-clock">--:--:--</div>
+              </div>
+              <div class="sessions-grid" id="sessions-grid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title-wrap">
+                  <span class="ico-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg></span>
+                  <div>
+                    <div class="card-title display">Upcoming USD / Gold Events</div>
+                    <div class="card-sub">ข่าวแรงที่มีผลต่อความผันผวน XAUUSD</div>
+                  </div>
+                </div>
+                <button class="f-pill" onclick="switchView('calendar')">ดูทั้งหมด →</button>
+              </div>
+              <div id="dash-econ-mini"></div>
+            </div>
+          </div>
+
+          <div class="bottom-row">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title-wrap">
+                  <span class="ico-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
+                  <div>
+                    <div class="card-title display">RR Calendar · Dec 2026</div>
+                    <div class="card-sub">คลิกวันที่มีออเดอร์เพื่อเปิดหน้ารีแคปทันที</div>
+                  </div>
+                </div>
+              </div>
+              <div class="cal-weekdays"><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div><div>SUN</div></div>
+              <div class="cal-grid" id="mini-cal"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title-wrap">
+                  <span class="ico-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg></span>
+                  <div>
+                    <div class="card-title display">Recent Setups & Orders</div>
+                    <div class="card-sub">คลิกแถวใดก็ได้เพื่อเข้าไปดูโซนรีแคปละเอียด</div>
+                  </div>
+                </div>
+                <div class="filter-pills" id="dash-filters">
+                  <button class="f-pill active" data-filter="ALL">ทั้งหมด</button>
+                  <button class="f-pill" data-filter="PENDING">Pending</button>
+                  <button class="f-pill" data-filter="WIN">Win</button>
+                  <button class="f-pill" data-filter="LOSS">Loss</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>#</th><th>วันที่</th><th>ฝั่ง</th><th>Setup / โซน</th><th>Entry / SL</th><th>Max RR</th><th>สถานะ</th><th>ผล (R)</th></tr>
+                  </thead>
+                  <tbody id="dash-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ANALYTICS PRO (Full TraderWaves Analytics Suite in Pure RR) -->
+        <section id="view-analytics" class="view">
+          <div class="card-head" style="margin-bottom:16px;">
+            <div>
+              <h2 class="display" style="font-size:21px;font-weight:700;">Analytics Pro · Pure RR</h2>
+              <div class="card-sub">เจาะลึกสถิติรายวัน, Session Matrix, Trade Frequency Heatmap, และ Setup Breakdown</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title-wrap">
+                  <span class="ico-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+                  <div>
+                    <div class="card-title display">Net Daily RR Bars</div>
+                    <div class="card-sub">แท่งสีน้ำเงิน = บวก R · แท่งสีส้มแดง = ลบ R</div>
+                  </div>
+                </div>
+              </div>
+              <div class="curve-canvas" id="daily-bars"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title-wrap">
+                  <span class="ico-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg></span>
+                  <div>
+                    <div class="card-title display">Setup Tags Distribution</div>
+                    <div class="card-sub">สัดส่วนรูปแบบโซนที่เข้าเทรดทั้งหมด</div>
+                  </div>
+                </div>
+              </div>
+              <div id="tags-donut" style="display:flex;align-items:center;justify-content:space-around;gap:16px;flex-wrap:wrap;min-height:190px;"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title-wrap">
+                  <span class="ico-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></span>
+                  <div>
+                    <div class="card-title display">Symbol Session Matrix (R)</div>
+                    <div class="card-sub">ประสิทธิภาพ XAUUSD แยกตามช่วงตลาด</div>
+                  </div>
+                </div>
+              </div>
+              <div id="session-matrix"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title-wrap">
+                  <span class="ico-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/></svg></span>
+                  <div>
+                    <div class="card-title display">Trade Frequency Heatmap</div>
+                    <div class="card-sub">ความถี่ช่วงเวลาที่เข้าออเดอร์ (จันทร์–ศุกร์)</div>
+                  </div>
+                </div>
+              </div>
+              <div id="freq-heatmap"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="ico-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+                <div>
+                  <div class="card-title display">Hourly Performance Breakdown</div>
+                  <div class="card-sub">สถิติ Net R, Win Rate และ Expectancy แยกตามช่วงเวลาเข้า</div>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>SESSION / HOUR</th><th>NET RR</th><th>WIN RATE</th><th>TRADES</th><th>EXPECTANCY</th></tr></thead>
+                <tbody id="hourly-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. JOURNAL & RECAPS -->
+        <section id="view-journal" class="view">
+          <div class="card-head" style="margin-bottom:16px;">
+            <div>
+              <h2 class="display" style="font-size:21px;font-weight:700;">Journal & Daily Recaps</h2>
+              <div class="card-sub">คลิกการ์ดไม้ที่ต้องการเพื่อเปิดดูหน้ารีแคปละเอียดแบบ 2 คอลัมน์ (RR ล้วน)</div>
+            </div>
+            <div class="filter-pills" id="journal-filters">
+              <button class="f-pill active" data-filter="ALL">ทั้งหมด</button>
+              <button class="f-pill" data-filter="PENDING">Pending</button>
+              <button class="f-pill" data-filter="WIN">Win</button>
+              <button class="f-pill" data-filter="LOSS">Loss</button>
+              <button class="f-pill" data-filter="BE">BE</button>
+            </div>
+          </div>
+          <div class="journal-grid" id="journal-grid"></div>
+        </section>
+
+        <!-- 4. LIVE CHARTS (Embedded TradingView Advanced Chart) -->
+        <section id="view-charts" class="view">
+          <div class="card-head" style="margin-bottom:14px;">
+            <div>
+              <h2 class="display" style="font-size:21px;font-weight:700;">Live XAUUSD Chart Terminal</h2>
+              <div class="card-sub">กราฟทองคำสดในหน้าเว็บ พร้อมปุ่มเปิด Layout ที่ตีเส้นไว้บน TradingView</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <a class="pill-btn pill-btn-primary" href="https://www.tradingview.com/chart/narGbyq5/" target="_blank" rel="noopener">เปิด Layout เส้นที่ตีไว้ ↗</a>
+            </div>
+          </div>
+          <div class="card" style="padding:0;overflow:hidden;height:680px;">
+            <iframe
+              title="TradingView XAUUSD Live"
+              src="https://s.tradingview.com/widgetembed/?frameElementId=tv_memofx&symbol=OANDA%3AXAUUSD&interval=60&hidesidetoolbar=0&symboledit=1&saveimage=1&toolbarbg=0b1220&theme=dark&style=1&timezone=Asia%2FBangkok&withdateranges=1&hideideas=1"
+              style="width:100%;height:100%;border:none;"
+              allowtransparency="true"
+            ></iframe>
+          </div>
+        </section>
+
+        <!-- 5. RR CALENDAR + ECONOMIC CALENDAR -->
+        <section id="view-calendar" class="view">
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-head">
+              <div>
+                <h2 class="display" style="font-size:19px;font-weight:700;">Monthly RR Calendar · December 2026</h2>
+                <div class="card-sub">ผลลัพธ์รายวันหน่วย R (คลิกวันที่มีออเดอร์เพื่อเปิดรีแคป)</div>
+              </div>
+              <div class="mono text-blue" style="font-size:13px;font-weight:700;" id="cal-month-summary"></div>
+            </div>
+            <div class="cal-weekdays" style="margin-top:10px;"><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div><div>SUN</div></div>
+            <div class="cal-grid" id="full-cal" style="gap:8px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="ico-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+                <div>
+                  <div class="card-title display">Economic Calendar · USD / Gold Impact</div>
+                  <div class="card-sub">ปฏิทินข่าวเศรษฐกิจสำคัญที่ควรระวังก่อนเข้าโซน SL แคบ</div>
+                </div>
+              </div>
+              <div class="filter-pills" id="econ-filters">
+                <button class="f-pill active" data-imp="ALL">ทั้งหมด</button>
+                <button class="f-pill" data-imp="HIGH">HIGH IMPACT</button>
+                <button class="f-pill" data-imp="MEDIUM">MEDIUM</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>TIME (TH)</th><th>CURRENCY</th><th>IMPACT</th><th>EVENT</th><th>GOLD VOLATILITY NOTE</th></tr></thead>
+                <tbody id="econ-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. BACKTESTING & RR EDGE LAB -->
+        <section id="view-backtest" class="view">
+          <div class="card-head" style="margin-bottom:14px;">
+            <div>
+              <h2 class="display" style="font-size:21px;font-weight:700;">Backtesting & Monte Carlo RR Lab</h2>
+              <div class="card-sub">จำลองพอร์ตแบบ Pure RR (ไม่ต้องใช้ทุน) ดูความได้เปรียบและเส้นทาง R ในอนาคต</div>
+            </div>
+            <button class="pill-btn pill-btn-primary" onclick="runMonteCarlo()">สุ่มเส้นทางใหม่ (Run Simulation)</button>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div class="slider-row">
+              <div class="slider-box">
+                <label><span>Win Rate (%)</span><strong class="mono text-blue" id="sim-wr-val">30%</strong></label>
+                <input type="range" id="sim-wr" min="5" max="80" value="30" />
+              </div>
+              <div class="slider-box">
+                <label><span>Target RR (1 : X)</span><strong class="mono text-cyan" id="sim-rr-val">1 : 8</strong></label>
+                <input type="range" id="sim-rr" min="2" max="15" value="8" />
+              </div>
+              <div class="slider-box">
+                <label><span>จำนวนไม้จำลอง (Trades)</span><strong class="mono text-amber" id="sim-n-val">30 ไม้</strong></label>
+                <input type="range" id="sim-n" min="10" max="100" step="5" value="30" />
+              </div>
+            </div>
+            <div class="sim-stats" id="sim-stats"></div>
+            <div class="curve-canvas" id="mc-canvas" style="height:240px;"></div>
+          </div>
+        </section>
+
+        <!-- 7. MEMO AI COACH -->
+        <section id="view-ai" class="view">
+          <div class="card-head" style="margin-bottom:14px;">
+            <div>
+              <h2 class="display" style="font-size:21px;font-weight:700;">MEMO AI Trading Coach</h2>
+              <div class="card-sub">วิเคราะห์จุดแข็ง จุดอ่อน วินัย Checklist และโครงสร้าง RR จากออเดอร์จริงใน Journal</div>
+            </div>
+            <span class="badge b-win mono">PURE RR ENGINE</span>
+          </div>
+          <div class="ai-grid" id="ai-grid"></div>
+        </section>
+
+        <!-- 8. PRICE ALERTS -->
+        <section id="view-alerts" class="view">
+          <div class="card-head" style="margin-bottom:14px;">
+            <div>
+              <h2 class="display" style="font-size:21px;font-weight:700;">XAUUSD Key Level Alerts</h2>
+              <div class="card-sub">จัดการราคาแจ้งเตือนสำคัญสำหรับโซนเข้า, SL และเป้า TP 1–3</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="input-row">
+              <input class="txt-input mono" id="al-price" type="number" step="0.5" placeholder="ราคา (เช่น 3628.00)" style="width:160px;" />
+              <select class="sel-input" id="al-cond">
+                <option value="ABOVE">Crosses Above (ขึ้นแตะ)</option>
+                <option value="BELOW">Crosses Below (ลงแตะ)</option>
+              </select>
+              <input class="txt-input" id="al-note" type="text" placeholder="โน้ตแจ้งเตือน (เช่น เข้าโซน SELL รอ 5m คอนเฟิร์ม)" style="flex:1;min-width:220px;" />
+              <button class="pill-btn pill-btn-primary" onclick="addAlert()">+ เพิ่ม Alert</button>
+            </div>
+            <div class="alert-list" id="alert-list"></div>
+          </div>
+        </section>
+
+        <!-- 9. TRADE DETAIL RECAP -->
+        <section id="view-detail" class="view">
+          <div class="detail-bar">
+            <button class="pill-btn" onclick="goBack()">
+              <svg class="ico-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+              กลับหน้าก่อนหน้า
+            </button>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" id="detail-nav-btns"></div>
+          </div>
+          <div id="detail-content"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Command Palette -->
+  <div class="cmd-backdrop" id="cmd-modal" onclick="if(event.target===this) closeCmd()">
+    <div class="cmd-modal">
+      <input class="cmd-input" id="cmd-input" placeholder="พิมพ์เพื่อไปหน้าอื่น หรือค้นหาไม้ (เช่น #1, Analytics, Alerts)..." />
+      <div class="cmd-list" id="cmd-list"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightbox-img" src="" alt="Chart Fullscreen" />
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
