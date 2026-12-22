@@ -108,34 +108,50 @@ function applyLivePrice(price, chgPct) {
 }
 
 function startLivePriceFeed() {
-  // 1. Primary: Gold-API Spot XAU polling (real spot XAU/USD) every 15s
+  // 1. Primary: Exact Spot Gold XAU/USD (matches OANDA:XAUUSD) every 8s
   async function pollSpot() {
     try {
       const r = await fetch('https://api.gold-api.com/price/XAU', { cache: 'no-store' });
       if (r.ok) {
         const d = await r.json();
-        if (d && d.price) applyLivePrice(d.price);
+        if (d && d.price) {
+          applyLivePrice(Number(d.price));
+          return;
+        }
+      }
+    } catch {}
+    // Fallback if primary fails
+    try {
+      const r2 = await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbol=PAXGUSDT', { cache: 'no-store' });
+      if (r2.ok) {
+        const d2 = await r2.json();
+        if (d2 && d2.lastPrice) applyLivePrice(parseFloat(d2.lastPrice), parseFloat(d2.priceChangePercent));
       }
     } catch {}
   }
-  pollSpot();
-  setInterval(pollSpot, 15000);
 
-  // 2. Real-time WebSocket tick stream (PAXG/USDT tracks Spot Gold 1:1 24/7)
-  function connectWS() {
+  // 2. Fetch 24h % change badge from Binance public market data CDN
+  async function pollChange() {
     try {
-      const ws = new WebSocket('wss://stream.binance.com:9443/ws/paxgusdt@ticker');
-      ws.onmessage = ev => {
-        try {
-          const d = JSON.parse(ev.data);
-          if (d && d.c) applyLivePrice(parseFloat(d.c), parseFloat(d.P));
-        } catch {}
-      };
-      ws.onclose = () => setTimeout(connectWS, 5000);
-      ws.onerror = () => { try { ws.close(); } catch {} };
+      const r = await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbol=PAXGUSDT', { cache: 'no-store' });
+      if (r.ok) {
+        const d = await r.json();
+        if (d && d.priceChangePercent) {
+          liveGoldChangePct = parseFloat(d.priceChangePercent);
+          const chgEl = document.getElementById('live-xau-chg');
+          if (chgEl) {
+            chgEl.textContent = `${liveGoldChangePct >= 0 ? '+' : ''}${liveGoldChangePct.toFixed(2)}%`;
+            chgEl.className = liveGoldChangePct >= 0 ? 'text-blue' : 'text-coral';
+          }
+        }
+      }
     } catch {}
   }
-  connectWS();
+
+  pollSpot();
+  pollChange();
+  setInterval(pollSpot, 8000);
+  setInterval(pollChange, 30000);
 }
 
 let lastSyncedStamp = null;
