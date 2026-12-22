@@ -325,6 +325,7 @@ tbody tr.clickable:hover { background: rgba(29, 122, 252, 0.09); }
 .b-loss { background: var(--coral-soft); color: var(--coral); border: 1px solid rgba(240, 90, 62, 0.45); }
 .b-pending { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 185, 66, 0.45); }
 .b-be { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+.b-cancel { background: rgba(100, 116, 139, 0.16); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.35); }
 
 .text-blue { color: var(--blue-bright); }
 .text-cyan { color: var(--cyan); }

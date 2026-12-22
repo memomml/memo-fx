@@ -179,7 +179,8 @@ function statusBadge(s) {
     OPEN: '<span class="badge b-pending"><span class="status-dot" style="background:var(--emerald);"></span>OPEN</span>',
     WIN: '<span class="badge b-win"><span class="status-dot" style="background:var(--blue-bright);"></span>WIN</span>',
     LOSS: '<span class="badge b-loss"><span class="status-dot" style="background:var(--coral);"></span>LOSS</span>',
-    BE: '<span class="badge b-be"><span class="status-dot" style="background:#94a3b8;"></span>BE</span>'
+    BE: '<span class="badge b-be"><span class="status-dot" style="background:#94a3b8;"></span>BE</span>',
+    CANCELLED: '<span class="badge b-cancel"><span class="status-dot" style="background:#64748b;"></span>CANCELLED</span>'
   };
   return m[s] || s;
 }
