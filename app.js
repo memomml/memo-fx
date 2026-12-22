@@ -43,7 +43,8 @@ function saveAlerts(arr) { try { localStorage.setItem(ALERTS_KEY, JSON.stringify
 
 function getTrades() {
   const ov = loadOverrides();
-  return (window.TRADES || []).map(base => {
+  const source = window._LIVE_TRADES || window.TRADES || [];
+  return source.map(base => {
     const o = ov[base.id] || {};
     const merged = { ...base, ...o };
     if (o.checklistChecked && base.checklist) {
@@ -54,6 +55,105 @@ function getTrades() {
     }
     return merged;
   });
+}
+
+/* Real-Time Gold Price Stream + Auto-Sync Journal Data */
+let liveGoldPrice = null;
+let liveGoldChangePct = null;
+let lastAlertFired = {};
+
+function applyLivePrice(price, chgPct) {
+  if (!price || isNaN(price)) return;
+  const prev = liveGoldPrice;
+  liveGoldPrice = Number(price);
+  if (chgPct !== undefined && !isNaN(chgPct)) liveGoldChangePct = Number(chgPct);
+
+  const pill = document.getElementById('live-price-pill');
+  const priceEl = document.getElementById('live-xau-price');
+  const chgEl = document.getElementById('live-xau-chg');
+  if (priceEl) priceEl.textContent = fmt(liveGoldPrice);
+  if (chgEl && liveGoldChangePct !== null) {
+    chgEl.textContent = `${liveGoldChangePct >= 0 ? '+' : ''}${liveGoldChangePct.toFixed(2)}%`;
+    chgEl.className = liveGoldChangePct >= 0 ? 'text-blue' : 'text-coral';
+  }
+  if (pill && prev !== null && liveGoldPrice !== prev) {
+    const cls = liveGoldPrice > prev ? 'tick-up' : 'tick-down';
+    pill.classList.remove('tick-up', 'tick-down');
+    void pill.offsetWidth;
+    pill.classList.add(cls);
+    setTimeout(() => pill.classList.remove(cls), 450);
+  }
+
+  // Update live distance in detail view if open
+  const distEl = document.getElementById('live-entry-dist');
+  if (distEl && distEl.dataset.entry) {
+    const entry = parseFloat(distEl.dataset.entry);
+    const diff = liveGoldPrice - entry;
+    distEl.textContent = `Live: ${fmt(liveGoldPrice)} (${diff >= 0 ? '+' : ''}${diff.toFixed(2)} pts จาก Entry)`;
+  }
+
+  // Check active price alerts in real time
+  if (prev !== null) {
+    loadAlerts().forEach(a => {
+      if (!a.active) return;
+      const crossedUp = a.cond === 'ABOVE' && prev < a.price && liveGoldPrice >= a.price;
+      const crossedDn = a.cond === 'BELOW' && prev > a.price && liveGoldPrice <= a.price;
+      const now = Date.now();
+      if ((crossedUp || crossedDn) && (!lastAlertFired[a.id] || now - lastAlertFired[a.id] > 60000)) {
+        lastAlertFired[a.id] = now;
+        showToast(`ALERT ${fmt(a.price)}: ${a.note}`);
+      }
+    });
+  }
+}
+
+function startLivePriceFeed() {
+  // 1. Primary: Gold-API Spot XAU polling (real spot XAU/USD) every 15s
+  async function pollSpot() {
+    try {
+      const r = await fetch('https://api.gold-api.com/price/XAU', { cache: 'no-store' });
+      if (r.ok) {
+        const d = await r.json();
+        if (d && d.price) applyLivePrice(d.price);
+      }
+    } catch {}
+  }
+  pollSpot();
+  setInterval(pollSpot, 15000);
+
+  // 2. Real-time WebSocket tick stream (PAXG/USDT tracks Spot Gold 1:1 24/7)
+  function connectWS() {
+    try {
+      const ws = new WebSocket('wss://stream.binance.com:9443/ws/paxgusdt@ticker');
+      ws.onmessage = ev => {
+        try {
+          const d = JSON.parse(ev.data);
+          if (d && d.c) applyLivePrice(parseFloat(d.c), parseFloat(d.P));
+        } catch {}
+      };
+      ws.onclose = () => setTimeout(connectWS, 5000);
+      ws.onerror = () => { try { ws.close(); } catch {} };
+    } catch {}
+  }
+  connectWS();
+}
+
+let lastSyncedStamp = null;
+async function syncJournalRealtime() {
+  try {
+    const res = await fetch(`./trades.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || !Array.isArray(data.trades)) return;
+    if (lastSyncedStamp !== null && data.updatedAt !== lastSyncedStamp) {
+      window._LIVE_TRADES = data.trades;
+      renderAll();
+      showToast('อัปเดตข้อมูล Journal ใหม่เรียลไทม์แล้ว');
+    } else {
+      window._LIVE_TRADES = data.trades;
+    }
+    lastSyncedStamp = data.updatedAt;
+  } catch {}
 }
 
 let activeView = 'dashboard';
@@ -726,7 +826,7 @@ function openTradeDetail(id) {
           <img src="${t.chartImage}" alt="Trade #${t.id}" onclick="openLightbox('${t.chartImage}')" />
           <div class="chart-footer">
             <span style="display:inline-flex;align-items:center;gap:6px;">${ICONS.zoom} คลิกที่รูปกราฟเพื่อขยายดูเต็มจอ</span>
-            <span class="mono">SL Distance: ${t.slDistance.toFixed(2)} pts (-1R)</span>
+            <span class="mono text-cyan" id="live-entry-dist" data-entry="${t.entry}">SL Distance: ${t.slDistance.toFixed(2)} pts (-1R)</span>
           </div>
         </div>
         <div class="rr-strip">
@@ -854,6 +954,9 @@ renderAll();
 runMonteCarlo();
 updateClock();
 setInterval(updateClock, 1000);
+startLivePriceFeed();
+syncJournalRealtime();
+setInterval(syncJournalRealtime, 20000);
 
 /* 60fps Dynamic Interactive Background (Quant Waves + Constellation Particles + Grid Data Pulses) */
 (function initDynamicBg() {
